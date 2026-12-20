@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Däm Bar — Дәмді тағам бір қадамда</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        coral: {
+                            50: '#FFF3F0',
+                            100: '#FFE4DD',
+                            500: '#FF5A36',
+                            600: '#E84623',
+                        },
+                        cream: '#FFFBF5',
+                        mintbg: '#F8FAF9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7F5;
+            color: #1F2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-dot {
+            animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.25); }
+        }
+        .food-img-wrap {
+            background-color: #F3ECE4;
+            overflow: hidden;
+        }
+        .food-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+        .group:hover .food-img {
+            transform: scale(1.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start bg-[#F3F6F4]">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden transition-all duration-300 pointer-events-none">
+        <div class="bg-[#1F2937] text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Main Responsive App Container -->
+    <div id="app" class="w-full max-w-[780px] min-h-screen bg-[#FFFBF5] shadow-xl relative flex flex-col overflow-x-hidden">
+
+        <!-- ============================================== -->
+        <!-- PAGE 1: HOME / TAPLINK HUB                     -->
+        <!-- ============================================== -->
+        <section id="page-home" class="w-full flex-1 flex flex-col fade-in">
+            <!-- Bright Hero Header with Real Food Banner Photo -->
+            <div class="relative w-full bg-[#1F2937] px-5 pt-5 pb-14 text-white overflow-hidden rounded-b-[32px] shadow-md">
+                <!-- Background Food Photo -->
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80" alt="Däm Bar Hero" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="absolute inset-0 w-full h-full object-cover opacity-55">
+                <!-- Warm Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-br from-[#FF5A36]/85 via-[#FF6B47]/70 to-[#1F2937]/75"></div>
+
+                <!-- Top Bar -->
+                <div class="relative z-10 flex items-center justify-between max-w-[540px] mx-auto">
+                    <div class="flex items-center gap-2 bg-white/15 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 pulse-dot"></span>
+                        <span data-i18n="status_open" class="text-xs font-semibold tracking-wide">Қазір ашық • 02:00-ге дейін</span>
+                    </div>
+                    <button onclick="openLanguageModal()" class="flex items-center gap-1.5 bg-white text-[#1F2937] px-3.5 py-2 rounded-full shadow-sm hover:bg-gray-50 active:scale-95 transition text-xs font-bold">
+                        <i data-lucide="globe" class="w-4 h-4 text-[#FF5A36]"></i>
+                        <span id="current-lang-badge">KZ</span>
+                    </button>
+                </div>
+
+                <!-- Brand Emblem + Title -->
+                <div class="relative z-10 flex flex-col items-center text-center mt-8">
+                    <div class="w-20 h-20 rounded-3xl bg-white shadow-lg flex items-center justify-center mb-4 rotate-[-3deg] hover:rotate-0 transition-transform duration-300">
+                        <!-- Custom SVG Geometric Food Emblem -->
+                        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 6C25 14 22 20 22 27C22 32.5 26.5 37 32 37C37.5 37 42 32.5 42 27C42 22 39 17 32 6Z" fill="#FF5A36"/>
+                            <path d="M32 16C28.5 21 27 24.5 27 28C27 30.8 29.2 33 32 33C34.8 33 37 30.8 37 28C37 24.5 35.5 21 32 16Z" fill="#F59E0B"/>
+                            <rect x="12" y="42" width="40" height="7" rx="3.5" fill="#1F2937"/>
+                            <path d="M16 52H48C48 56.4183 44.4183 60 40 60H24C19.5817 60 16 56.4183 16 52Z" fill="#10B981"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight drop-shadow-sm">Däm Bar</h1>
+                    <p data-i18n="tagline" class="text-white/90 text-sm sm:text-base font-medium mt-2">Дәмді тағам — бір қадамда</p>
+                </div>
+            </div>
+
+            <!-- Action Hub Card -->
+            <div class="w-full max-w-[540px] mx-auto px-4 -mt-8 pb-10 relative z-20 flex flex-col gap-4">
+                <!-- Primary Action Buttons -->
+                <div class="bg-white rounded-3xl p-4 shadow-md border border-gray-100 flex flex-col gap-3">
+                    <!-- Menu / Order Button -->
+                    <button onclick="navigateTo('menu')" class="w-full bg-gradient-to-r from-[#FF5A36] to-[#FF7849] hover:from-[#e84623] hover:to-[#f06738] text-white rounded-2xl px-5 py-4 flex items-center justify-between shadow-md shadow-coral-500/20 active:scale-[0.98] transition">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
+                                <i data-lucide="utensils" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div class="text-left">
+                                <div data-i18n="btn_view_menu" class="font-extrabold text-base leading-tight">Мәзірді көру</div>
+                                <div data-i18n="btn_order_sub" class="text-xs text-white/85 mt-0.5">Тапсырыс беру және жеткізу</div>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-white text-[#FF5A36] flex items-center justify-center shadow-sm">
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </div>
+                    </button>
+
+                    <!-- Secondary Row: Call + About/Promos -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="tel:+77771234567" onclick="showToast(t('calling_toast'))" class="bg-[#F8FAF9] hover:bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5 flex items-center gap-3 active:scale-[0.98] transition">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="phone-call" class="w-5 h-5"></i>
+                            </div>
+                            <div class="text-left min-w-0">
+                                <div data-i18n="btn_call" class="font-bold text-sm text-[#1F2937] truncate">Қоңырау</div>
+                                <div class="text-[11px] text-emerald-600 font-semibold">+7 777 123...</div>
+                            </div>
+                        </a>
+
+                        <button onclick="navigateTo('about')" class="bg-[#FFF9EB] hover:bg-amber-50 border border-amber-100 rounded-2xl p-3.5 flex items-center gap-3 active:scale-[0.98] transition">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div class="text-left min-w-0">
+                                <div data-i18n="btn_about" class="font-bold text-sm text-[#1F2937] truncate">Акциялар</div>
+                                <div data-i18n="btn_about_sub" class="text-[11px] text-amber-600 font-semibold truncate">Біз туралы</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Map Card -->
+                <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100">
+                    <div class="relative w-full h-44 bg-[#F1F5F2] overflow-hidden">
+                        <svg class="w-full h-full object-cover" viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="420" height="180" fill="#EFF4F0"/>
+                            <path d="M230 -10 Q255 45 305 60 T430 85 L430 58 Q315 40 270 15 T255 -10 Z" fill="#CBE7F5"/>
+                            <ellipse cx="290" cy="30" rx="26" ry="18" fill="#D4EED8"/>
+                            <rect x="40" y="120" width="60" height="40" rx="10" fill="#D4EED8"/>
+                            <path d="M0 90 L420 115" stroke="#FFFFFF" stroke-width="11"/>
+                            <path d="M0 90 L420 115" stroke="#FFD6C9" stroke-width="2.5"/>
+                            <path d="M175 0 L210 180" stroke="#FFFFFF" stroke-width="9"/>
+                            <path d="M75 0 L105 180" stroke="#FFFFFF" stroke-width="6"/>
+                            <path d="M325 50 L300 180" stroke="#FFFFFF" stroke-width="6"/>
+                            <rect x="125" y="60" width="26" height="16" rx="4" fill="#DCE5DF"/>
+                            <rect x="215" y="108" width="38" height="18" rx="4" fill="#DCE5DF"/>
+                            <rect x="265" y="112" width="24" height="22" rx="4" fill="#DCE5DF"/>
+                        </svg>
+                        <div class="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-xl shadow-sm text-[11px] font-bold text-[#1F2937] border border-gray-100">
+                            2GIS
+                        </div>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full flex flex-col items-center">
+                            <div class="w-10 h-10 bg-[#FF5A36] rounded-full flex items-center justify-center shadow-lg border-[3px] border-white">
+                                <div class="w-3 h-3 bg-white rounded-full"></div>
+                            </div>
+                            <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-[#FF5A36] -mt-1"></div>
+                        </div>
+                    </div>
+                    <div class="px-4 py-3.5 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition" onclick="copyText(t('address'), t('address_copied'))">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-coral-50 flex items-center justify-center shrink-0">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-[#FF5A36]"></i>
+                            </div>
+                            <span data-i18n="address" class="text-sm font-semibold text-[#1F2937]">Құлсары қ., 4-ықшам аудан</span>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Working Hours & Socials -->
+                <div class="bg-white rounded-3xl p-4 shadow-md border border-gray-100 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div data-i18n="hours_title" class="text-sm font-bold text-[#1F2937]">Күн сайын 10:00 — 02:00</div>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+                                <span data-i18n="hours_status" class="text-xs font-semibold text-emerald-600">Ашық</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="#instagram" onclick="event.preventDefault(); showToast('Instagram: @dambar.kz')" class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center shadow-sm hover:scale-105 transition">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#whatsapp" onclick="event.preventDefault(); showToast('WhatsApp: +7 777 123 45 67')" class="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#telegram" onclick="event.preventDefault(); showToast('Telegram: @dambar_kz')" class="w-10 h-10 rounded-full bg-[#229ED9] text-white flex items-center justify-center shadow-sm hover:scale-105 transition">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 2: MENU & ORDERING                        -->
+        <!-- ============================================== -->
+        <section id="page-menu" class="w-full flex-1 flex-col hidden fade-in pb-28">
+            <!-- Sticky Top Header -->
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 py-3 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="navigateTo('home')" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center active:scale-95 transition">
+                        <i data-lucide="arrow-left" class="w-5 h-5 text-[#1F2937]"></i>
+                    </button>
+                    <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+                        <div class="w-8 h-8 rounded-xl bg-[#FF5A36] text-white flex items-center justify-center font-black text-sm">D</div>
+                        <span class="font-extrabold text-lg text-[#1F2937] tracking-tight">Däm Bar</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openLanguageModal()" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center active:scale-95 transition">
+                        <i data-lucide="globe" class="w-4 h-4 text-[#1F2937]"></i>
+                    </button>
+                    <button onclick="navigateTo('cart')" class="relative h-10 px-3.5 rounded-full bg-[#1F2937] hover:bg-black text-white flex items-center gap-2 active:scale-95 transition shadow-sm">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span id="header-cart-count" class="text-xs font-extrabold bg-[#FF5A36] text-white min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Search Bar -->
+            <div class="px-4 pt-4">
+                <div class="relative flex items-center">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-4"></i>
+                    <input type="text" id="search-input" oninput="handleSearch(this.value)" data-i18n-placeholder="search_placeholder" placeholder="Тағам іздеу..." class="w-full bg-white border border-gray-200 rounded-2xl pl-11 pr-10 py-3 text-sm outline-none focus:border-[#FF5A36] focus:ring-2 focus:ring-coral-100 transition shadow-sm">
+                    <button id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-3.5 text-gray-400 hover:text-gray-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Category Cards -->
+            <div id="main-categories-container" class="px-4 pt-4 pb-2 flex gap-3 overflow-x-auto no-scrollbar">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Sticky Sub-Category Pill Tabs -->
+            <div id="sub-categories-container" class="sticky top-[65px] z-20 bg-[#FFFBF5]/95 backdrop-blur-sm px-4 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-gray-100">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Menu Product Grid -->
+            <div id="menu-items-container" class="px-4 pt-4 flex flex-col gap-6">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="empty-search" class="hidden px-6 py-16 text-center flex flex-col items-center justify-center">
+                <div class="w-16 h-16 rounded-full bg-coral-50 flex items-center justify-center mb-3">
+                    <i data-lucide="search-x" class="w-8 h-8 text-[#FF5A36]"></i>
+                </div>
+                <p data-i18n="empty_search" class="text-gray-600 font-semibold">Ештеңе табылмады</p>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 3: CART & CHECKOUT                        -->
+        <!-- ============================================== -->
+        <section id="page-cart" class="w-full flex-1 flex-col hidden fade-in pb-10">
+            <!-- Header -->
+            <header class="sticky top-0 z-30 bg-white border-b border-gray-100 px-4 py-3.5 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="navigateTo('menu')" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center active:scale-95 transition">
+                        <i data-lucide="arrow-left" class="w-5 h-5 text-[#1F2937]"></i>
+                    </button>
+                    <h2 data-i18n="cart_title" class="text-lg font-extrabold text-[#1F2937]">Себет және тапсырыс</h2>
+                </div>
+                <button onclick="clearCart()" id="cart-clear-btn" class="flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-red-500 px-3 py-2 rounded-xl hover:bg-red-50 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span data-i18n="btn_clear">Тазалау</span>
+                </button>
+            </header>
+
+            <!-- Empty Cart View -->
+            <div id="cart-empty-view" class="hidden flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
+                <div class="w-24 h-24 rounded-full bg-coral-50 flex items-center justify-center text-5xl mb-4">🛒</div>
+                <h3 data-i18n="cart_empty_title" class="text-xl font-extrabold text-[#1F2937] mb-2">Себет бос</h3>
+                <p data-i18n="cart_empty_sub" class="text-sm text-gray-500 mb-6">Мәзірден сүйікті тағамдарыңызды таңдаңыз</p>
+                <button onclick="navigateTo('menu')" data-i18n="btn_go_menu" class="bg-[#FF5A36] hover:bg-[#e84623] text-white font-bold px-8 py-3.5 rounded-2xl shadow-md active:scale-95 transition">
+                    Мәзірге өту
+                </button>
+            </div>
+
+            <!-- Cart Content View -->
+            <div id="cart-content-view" class="w-full max-w-[540px] mx-auto px-4 pt-5 flex flex-col gap-5">
+                <!-- Selected Items Card -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+                    <div id="cart-items-list" class="divide-y divide-gray-100">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <div class="pt-4 mt-2 border-t border-gray-100 flex items-center justify-between">
+                        <span data-i18n="total" class="text-base font-bold text-gray-600">Барлығы</span>
+                        <span id="cart-page-total" class="text-2xl font-black text-[#1F2937]">0 ₸</span>
+                    </div>
+                </div>
+
+                <!-- Order Details & Checkout Form -->
+                <form id="checkout-form" onsubmit="submitOrder(event)" class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col gap-4">
+                    <!-- Segmented Toggle: Delivery vs Pickup -->
+                    <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-2xl">
+                        <button type="button" id="toggle-delivery" onclick="setOrderType('delivery')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-white text-[#1F2937] shadow-sm">
+                            <i data-lucide="truck" class="w-4 h-4 text-[#FF5A36]"></i>
+                            <span data-i18n="delivery">Жеткізу</span>
+                        </button>
+                        <button type="button" id="toggle-pickup" onclick="setOrderType('pickup')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-gray-600">
+                            <i data-lucide="store" class="w-4 h-4"></i>
+                            <span data-i18n="pickup">Өзі алып кету</span>
+                        </button>
+                    </div>
+
+                    <!-- Time Checkbox -->
+                    <div>
+                        <label class="flex items-center gap-2.5 text-sm font-medium text-gray-700 cursor-pointer select-none">
+                            <input type="checkbox" id="arrival-time-checkbox" onchange="toggleArrivalTime()" class="w-4 h-4 rounded accent-[#FF5A36]">
+                            <span data-i18n="arrival_time_label">Келу / жеткізу уақытын көрсету</span>
+                        </label>
+                        <div id="arrival-time-container" class="hidden mt-2.5">
+                            <input type="time" id="arrival-time-input" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#FF5A36]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label data-i18n="label_phone" class="block text-xs font-bold text-[#1F2937] mb-1.5">Телефон нөмірі *</label>
+                        <input type="tel" id="input-phone" required value="+7 " placeholder="+7 (7__) ___-__-__" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm outline-none focus:bg-white focus:border-[#FF5A36] transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2937] mb-1.5">
+                            <span data-i18n="label_name">Аты-жөніңіз</span>
+                            <span data-i18n="optional" class="text-gray-400 font-normal ml-1">(міндетті емес)</span>
+                        </label>
+                        <input type="text" id="input-name" data-i18n-placeholder="placeholder_name" placeholder="Есіміңіз" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm outline-none focus:bg-white focus:border-[#FF5A36] transition">
+                    </div>
+
+                    <div id="delivery-address-group">
+                        <label data-i18n="label_address" class="block text-xs font-bold text-[#1F2937] mb-1.5">Жеткізу мекенжайы *</label>
+                        <input type="text" id="input-address" required data-i18n-placeholder="placeholder_address" placeholder="Көше, үй, пәтер, кіреберіс" class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm outline-none focus:bg-white focus:border-[#FF5A36] transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2937] mb-1.5">
+                            <span data-i18n="label_comment">Түсініктеме</span>
+                            <span data-i18n="optional" class="text-gray-400 font-normal ml-1">(міндетті емес)</span>
+                        </label>
+                        <textarea id="input-comment" rows="2" data-i18n-placeholder="placeholder_comment" placeholder="Мысалы: пиязсыз, тезірек..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm outline-none focus:bg-white focus:border-[#FF5A36] transition resize-none"></textarea>
+                    </div>
+
+                    <!-- Action Row -->
+                    <div class="flex items-center gap-2.5 pt-2">
+                        <button type="button" onclick="copyOrderToClipboard()" title="Copy" class="w-12 h-12 rounded-2xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center shrink-0 active:scale-95 transition">
+                            <i data-lucide="copy" class="w-5 h-5 text-[#1F2937]"></i>
+                        </button>
+                        <button type="button" onclick="copyOrderToClipboard()" title="Share" class="w-12 h-12 rounded-2xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center shrink-0 active:scale-95 transition">
+                            <i data-lucide="share-2" class="w-5 h-5 text-[#1F2937]"></i>
+                        </button>
+                        <button type="submit" data-i18n="btn_confirm_order" class="flex-1 h-12 bg-gradient-to-r from-[#FF5A36] to-[#FF7849] hover:from-[#e84623] hover:to-[#f06738] text-white font-extrabold rounded-2xl text-sm shadow-md shadow-coral-500/20 active:scale-[0.98] transition">
+                            Тапсырысты растау
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 4: ABOUT & PROMOS                         -->
+        <!-- ============================================== -->
+        <section id="page-about" class="w-full flex-1 flex-col hidden fade-in pb-12">
+            <header class="sticky top-0 z-30 bg-white border-b border-gray-100 px-4 py-3.5 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="navigateTo('home')" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center active:scale-95 transition">
+                        <i data-lucide="arrow-left" class="w-5 h-5 text-[#1F2937]"></i>
+                    </button>
+                    <h2 data-i18n="about_title" class="text-lg font-extrabold text-[#1F2937]">Біз туралы / Акциялар</h2>
+                </div>
+                <button onclick="openLanguageModal()" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center active:scale-95 transition">
+                    <i data-lucide="globe" class="w-4 h-4 text-[#1F2937]"></i>
+                </button>
+            </header>
+
+            <div class="w-full max-w-[540px] mx-auto px-4 pt-5 flex flex-col gap-5">
+                <!-- Promo Banner 1 -->
+                <div class="relative bg-gradient-to-r from-[#FF5A36] to-[#FF8A5B] rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-4 overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="inline-block bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-full mb-2">ХИТ АКЦИЯ</span>
+                        <h3 data-i18n="promo1_title" class="text-xl font-black leading-tight">2 донер + 1 сусын сыйлыққа!</h3>
+                        <p data-i18n="promo1_desc" class="text-xs text-white/90 mt-1.5">Күн сайын 12:00–17:00 аралығында</p>
+                    </div>
+                    <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white/30 food-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80" alt="Doner Promo" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="food-img">
+                    </div>
+                </div>
+
+                <!-- Promo Banner 2 -->
+                <div class="relative bg-gradient-to-r from-emerald-500 to-teal-500 rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-4 overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="inline-block bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-full mb-2">СЫЙЛЫҚ</span>
+                        <h3 data-i18n="promo2_title" class="text-xl font-black leading-tight">Алғашқы тапсырысқа -10%</h3>
+                        <p data-i18n="promo2_desc" class="text-xs text-white/90 mt-1.5">Промокод: DAMBAR10</p>
+                    </div>
+                    <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white/30 food-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" alt="Pizza Promo" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="food-img">
+                    </div>
+                </div>
+
+                <button onclick="navigateTo('menu')" data-i18n="btn_view_menu" class="w-full bg-[#1F2937] hover:bg-black text-white font-bold py-4 rounded-2xl shadow-md active:scale-[0.98] transition mt-2">
+                    Мәзірді көру
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 5: ORDER CONFIRMATION                     -->
+        <!-- ============================================== -->
+        <section id="page-success" class="w-full flex-1 flex-col hidden fade-in items-center justify-center px-5 py-12 text-center">
+            <div class="w-full max-w-[420px] bg-white rounded-3xl p-8 shadow-lg border border-gray-100">
+                <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <i data-lucide="check" class="w-10 h-10 text-emerald-600"></i>
+                </div>
+                <h2 data-i18n="success_title" class="text-2xl font-black text-[#1F2937] mb-1">Тапсырыс қабылданды!</h2>
+                <p class="text-sm text-gray-500 mb-5">
+                    <span data-i18n="order_number_label">Тапсырыс нөмірі:</span>
+                    <strong id="success-order-num" class="text-[#FF5A36]">#DB-1042</strong>
+                </p>
+                <div id="success-summary" class="bg-[#F8FAF9] rounded-2xl p-4 text-left text-xs text-gray-700 mb-6 space-y-1.5 border border-gray-100">
+                    <!-- Injected by JS -->
+                </div>
+                <button onclick="finishOrder()" data-i18n="btn_done" class="w-full bg-gradient-to-r from-[#FF5A36] to-[#FF7849] text-white font-extrabold py-4 rounded-2xl shadow-md active:scale-[0.98] transition">
+                    Басты бетке оралу
+                </button>
+            </div>
+        </section>
+
+        <!-- Floating Bottom Cart Bar (Menu page only) -->
+        <div id="floating-cart-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[540px] z-40">
+            <button onclick="navigateTo('cart')" class="w-full bg-[#1F2937] hover:bg-black text-white rounded-2xl px-5 py-4 shadow-2xl flex items-center justify-between active:scale-[0.98] transition">
+                <div class="flex items-center gap-3">
+                    <span id="floating-cart-count" class="bg-[#FF5A36] text-white text-xs font-extrabold w-6 h-6 rounded-full flex items-center justify-center">0</span>
+                    <span data-i18n="btn_go_cart" class="font-bold text-sm">Себетке өту</span>
+                </div>
+                <span id="floating-cart-total" class="font-extrabold text-base">0 ₸</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: LANGUAGE SWITCHER                       -->
+    <!-- ============================================== -->
+    <div id="modal-language" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-5 fade-in" onclick="if(event.target===this) closeLanguageModal()">
+        <div class="w-full max-w-[340px] bg-white rounded-3xl p-6 shadow-2xl flex flex-col items-center">
+            <div class="w-12 h-12 rounded-2xl bg-coral-50 text-[#FF5A36] flex items-center justify-center mb-3">
+                <i data-lucide="globe" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-lg font-extrabold text-[#1F2937] mb-5">Däm Bar</h2>
+            <div class="w-full flex flex-col gap-2.5">
+                <button onclick="setLanguage('kz')" class="w-full bg-gray-50 hover:bg-coral-50 border border-gray-200 hover:border-[#FF5A36] active:scale-[0.98] transition rounded-2xl px-5 py-3.5 flex items-center gap-4">
+                    <span class="font-black text-[#FF5A36] text-sm w-7 text-left">KZ</span>
+                    <span class="font-semibold text-[#1F2937] text-base">Қазақша</span>
+                </button>
+                <button onclick="setLanguage('ru')" class="w-full bg-gray-50 hover:bg-coral-50 border border-gray-200 hover:border-[#FF5A36] active:scale-[0.98] transition rounded-2xl px-5 py-3.5 flex items-center gap-4">
+                    <span class="font-black text-[#FF5A36] text-sm w-7 text-left">RU</span>
+                    <span class="font-semibold text-[#1F2937] text-base">Русский</span>
+                </button>
+                <button onclick="setLanguage('en')" class="w-full bg-gray-50 hover:bg-coral-50 border border-gray-200 hover:border-[#FF5A36] active:scale-[0.98] transition rounded-2xl px-5 py-3.5 flex items-center gap-4">
+                    <span class="font-black text-[#FF5A36] text-sm w-7 text-left">EN</span>
+                    <span class="font-semibold text-[#1F2937] text-base">English</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. TRANSLATIONS (KZ / RU / EN)
+        // ==========================================
+        const translations = {
+            kz: {
+                status_open: 'Қазір ашық • 02:00-ге дейін',
+                tagline: 'Дәмді тағам — бір қадамда',
+                btn_view_menu: 'Мәзірді көру',
+                btn_order_sub: 'Тапсырыс беру және жеткізу',
+                btn_call: 'Қоңырау',
+                btn_about: 'Акциялар',
+                btn_about_sub: 'Біз туралы',
+                calling_toast: 'Қоңырау шалынуда: +7 777 123 45 67',
+                address: 'Құлсары қ., 4-ықшам аудан',
+                address_copied: 'Мекенжай көшірілді!',
+                hours_title: 'Күн сайын 10:00 — 02:00',
+                hours_status: 'Ашық',
+                search_placeholder: 'Тағам іздеу...',
+                empty_search: 'Ештеңе табылмады',
+                cart_title: 'Себет және тапсырыс',
+                btn_clear: 'Тазалау',
+                cart_empty_title: 'Себет бос',
+                cart_empty_sub: 'Мәзірден сүйікті тағамдарыңызды таңдаңыз',
+                btn_go_menu: 'Мәзірге өту',
+                total: 'Барлығы',
+                delivery: 'Жеткізу',
+                pickup: 'Өзі алып кету',
+                arrival_time_label: 'Келу / жеткізу уақытын көрсету',
+                label_phone: 'Телефон нөмірі *',
+                label_name: 'Аты-жөніңіз',
+                optional: '(міндетті емес)',
+                placeholder_name: 'Есіміңіз',
+                label_address: 'Жеткізу мекенжайы *',
+                placeholder_address: 'Көше, үй, пәтер, кіреберіс',
+                label_comment: 'Түсініктеме',
+                placeholder_comment: 'Мысалы: пиязсыз, тезірек...',
+                btn_confirm_order: 'Тапсырысты растау',
+                about_title: 'Біз туралы / Акциялар',
+                promo1_title: '2 донер + 1 сусын сыйлыққа!',
+                promo1_desc: 'Күн сайын 12:00–17:00 аралығында',
+                promo2_title: 'Алғашқы тапсырысқа -10%',
+                promo2_desc: 'Промокод: DAMBAR10',
+                success_title: 'Тапсырыс қабылданды!',
+                order_number_label: 'Тапсырыс нөмірі:',
+                btn_done: 'Басты бетке оралу',
+                btn_go_cart: 'Себетке өту',
+                order_copied: 'Тапсырыс көшірілді!',
+                cat_fastfood: 'Фастфуд',
+                cat_sushi: 'Суши',
+                cat_combo: 'Комбо',
+                cat_drinks: 'Сусындар',
+                sub_all: 'Барлығы',
+                sub_doners: 'Донерлер',
+                sub_pizza: 'Пицца',
+                sub_snacks: 'Тіскебасарлар',
+                sub_burgers: 'Бургерлер',
+                sub_chicken: 'Чикен',
+                sub_sauces: 'Соустар'
+            },
+            ru: {
+                status_open: 'Сейчас открыто • до 02:00',
+                tagline: 'Вкусная еда — в одном шаге',
+                btn_view_menu: 'Смотреть меню',
+                btn_order_sub: 'Заказ и доставка',
+                btn_call: 'Позвонить',
+                btn_about: 'Акции',
+                btn_about_sub: 'О нас',
+                calling_toast: 'Звоним: +7 777 123 45 67',
+                address: 'г. Кульсары, 4-й мкр',
+                address_copied: 'Адрес скопирован!',
+                hours_title: 'Ежедневно 10:00 — 02:00',
+                hours_status: 'Открыто',
+                search_placeholder: 'Поиск блюд...',
+                empty_search: 'Ничего не найдено',
+                cart_title: 'Корзина и заказ',
+                btn_clear: 'Очистить',
+                cart_empty_title: 'Корзина пуста',
+                cart_empty_sub: 'Выберите любимые блюда из меню',
+                btn_go_menu: 'Перейти в меню',
+                total: 'Итого',
+                delivery: 'Доставка',
+                pickup: 'Самовывоз',
+                arrival_time_label: 'Указать время прибытия / доставки',
+                label_phone: 'Номер телефона *',
+                label_name: 'Ваше имя',
+                optional: '(необязательно)',
+                placeholder_name: 'Имя',
+                label_address: 'Адрес доставки *',
+                placeholder_address: 'Улица, дом, квартира, подъезд',
+                label_comment: 'Комментарий',
+                placeholder_comment: 'Например: без лука, побыстрее...',
+                btn_confirm_order: 'Подтвердить заказ',
+                about_title: 'О нас / Акции',
+                promo1_title: '2 донера + 1 напиток в подарок!',
+                promo1_desc: 'Ежедневно с 12:00 до 17:00',
+                promo2_title: '-10% на первый заказ',
+                promo2_desc: 'Промокод: DAMBAR10',
+                success_title: 'Заказ принят!',
+                order_number_label: 'Номер заказа:',
+                btn_done: 'На главную',
+                btn_go_cart: 'Перейти в корзину',
+                order_copied: 'Заказ скопирован!',
+                cat_fastfood: 'Фастфуд',
+                cat_sushi: 'Суши',
+                cat_combo: 'Комбо',
+                cat_drinks: 'Напитки',
+                sub_all: 'Все',
+                sub_doners: 'Донеры',
+                sub_pizza: 'Пицца',
+                sub_snacks: 'Закуски',
+                sub_burgers: 'Бургеры',
+                sub_chicken: 'Чикен',
+                sub_sauces: 'Соусы'
+            },
+            en: {
+                status_open: 'Open now • until 02:00',
+                tagline: 'Delicious food — one step away',
+                btn_view_menu: 'View Menu',
+                btn_order_sub: 'Order & delivery',
+                btn_call: 'Call Us',
+                btn_about: 'Promos',
+                btn_about_sub: 'About us',
+                calling_toast: 'Calling: +7 777 123 45 67',
+                address: 'Kulsary, 4th microdistrict',
+                address_copied: 'Address copied!',
+                hours_title: 'Daily 10:00 — 02:00',
+                hours_status: 'Open',
+                search_placeholder: 'Search dishes...',
+                empty_search: 'Nothing found',
+                cart_title: 'Cart & Checkout',
+                btn_clear: 'Clear',
+                cart_empty_title: 'Cart is empty',
+                cart_empty_sub: 'Pick your favorite dishes from the menu',
+                btn_go_menu: 'Go to Menu',
+                total: 'Total',
+                delivery: 'Delivery',
+                pickup: 'Pickup',
+                arrival_time_label: 'Specify arrival / delivery time',
+                label_phone: 'Phone number *',
+                label_name: 'Your name',
+                optional: '(optional)',
+                placeholder_name: 'Name',
+                label_address: 'Delivery address *',
+                placeholder_address: 'Street, building, apt, entrance',
+                label_comment: 'Comment',
+                placeholder_comment: 'E.g. no onions, ASAP...',
+                btn_confirm_order: 'Confirm Order',
+                about_title: 'About / Promos',
+                promo1_title: '2 Doners + 1 free drink!',
+                promo1_desc: 'Daily from 12:00 to 17:00',
+                promo2_title: '10% off your first order',
+                promo2_desc: 'Promo code: DAMBAR10',
+                success_title: 'Order confirmed!',
+                order_number_label: 'Order number:',
+                btn_done: 'Back to Home',
+                btn_go_cart: 'Go to Cart',
+                order_copied: 'Order copied!',
+                cat_fastfood: 'Fast Food',
+                cat_sushi: 'Sushi',
+                cat_combo: 'Combo',
+                cat_drinks: 'Drinks',
+                sub_all: 'All',
+                sub_doners: 'Doners',
+                sub_pizza: 'Pizza',
+                sub_snacks: 'Snacks',
+                sub_burgers: 'Burgers',
+                sub_chicken: 'Chicken',
+                sub_sauces: 'Sauces'
+            }
+        };
+
+        // ==========================================
+        // 2. MENU DATA (WITH REAL UNSPLASH PHOTOS)
+        // ==========================================
+        const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80';
+
+        const mainCategories = [
+            { id: 'fastfood', key: 'cat_fastfood', img: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=300&q=80' },
+            { id: 'sushi', key: 'cat_sushi', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=300&q=80' },
+            { id: 'combo', key: 'cat_combo', img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=300&q=80' },
+            { id: 'drinks', key: 'cat_drinks', img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=300&q=80' }
+        ];
+
+        const subCategories = [
+            { id: 'all', key: 'sub_all' },
+            { id: 'doners', key: 'sub_doners' },
+            { id: 'pizza', key: 'sub_pizza' },
+            { id: 'snacks', key: 'sub_snacks' },
+            { id: 'burgers', key: 'sub_burgers' },
+            { id: 'chicken', key: 'sub_chicken' },
+            { id: 'sauces', key: 'sub_sauces' }
+        ];
+
+        const menuItems = [
+            // Doners / Донеры
+            { id: 1, main: 'fastfood', sub: 'doners', name: 'Донер сырный', desc: 'Нәзік тауық еті, ірімшік соусы, фри, қияр', price: 1200, img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=500&q=80' },
+            { id: 2, main: 'fastfood', sub: 'doners', name: 'Шаурма', desc: 'Фирмалық гриль ет, қызанақ, ақ соус', price: 1150, img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=500&q=80' },
+            { id: 3, main: 'fastfood', sub: 'doners', name: 'Мега люля', desc: 'Екі есе ет, халапеньо, чеддер ірімшігі', price: 1800, img: 'https://images.unsplash.com/photo-1561651823-34feb02250e4?auto=format&fit=crop&w=500&q=80' },
+            { id: 4, main: 'fastfood', sub: 'doners', name: 'Донер классика', desc: 'Дәстүрлі лаваштағы гриль донер', price: 1100, img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=500&q=80' },
+
+            // Pizza / Пицца
+            { id: 5, main: 'fastfood', sub: 'pizza', name: 'Болоньезе', desc: '30 см • тартылған ет, моцарелла, томат соусы', price: 2700, img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80' },
+            { id: 6, main: 'fastfood', sub: 'pizza', name: 'Цезарь пицца', desc: '30 см • тауық еті, айсберг, пармезан', price: 2500, img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
+            { id: 7, main: 'fastfood', sub: 'pizza', name: 'Пепперони', desc: '30 см • пепперони, моцарелла ірімшігі', price: 2300, img: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=500&q=80' },
+            { id: 8, main: 'fastfood', sub: 'pizza', name: '4 сезона', desc: '30 см • төрт түрлі дәм бір пиццада', price: 2800, img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80' },
+
+            // Snacks / Закуски
+            { id: 9, main: 'fastfood', sub: 'snacks', name: 'Наггетсы', desc: 'Қытырлақ тауық филесінен жасалған', price: 1200, img: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=500&q=80' },
+            { id: 10, main: 'fastfood', sub: 'snacks', name: 'Фри с соусом', desc: 'Алтын түсті фри картобы + соус', price: 850, img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80' },
+            { id: 11, main: 'fastfood', sub: 'snacks', name: 'Сырные палочки', desc: 'Ішінде созылатын моцарелла бар', price: 1100, img: 'https://images.unsplash.com/photo-1548340748-6d2b7d7da280?auto=format&fit=crop&w=500&q=80' },
+
+            // Burgers / Бургеры
+            { id: 12, main: 'fastfood', sub: 'burgers', name: 'Классик бургер', desc: 'Сиыр етінен котлет, салат, қызанақ', price: 1450, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80' },
+            { id: 13, main: 'fastfood', sub: 'burgers', name: 'Чизбургер', desc: 'Қос чеддер ірімшігі, фирмалық соус', price: 1550, img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80' },
+            { id: 14, main: 'fastfood', sub: 'burgers', name: 'Чикен бургер', desc: 'Қытырлақ тауық филесі, балғын салат', price: 1350, img: 'https://images.unsplash.com/photo-1615297928064-24977384d0da?auto=format&fit=crop&w=500&q=80' },
+
+            // Chicken / Чикен
+            { id: 15, main: 'fastfood', sub: 'chicken', name: 'Чикен 18', desc: '18 дана қытырлақ тауық қанаттары', price: 3900, img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=500&q=80' },
+            { id: 16, main: 'fastfood', sub: 'chicken', name: 'Чикен 27', desc: 'Үлкен бакет • 27 дана', price: 5300, img: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80' },
+
+            // Sauces & Extras / Соусы и добавки
+            { id: 17, main: 'fastfood', sub: 'sauces', name: 'Имбирь васаби', desc: 'Суши мен роллдарға арналған', price: 200, img: 'https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?auto=format&fit=crop&w=500&q=80' },
+            { id: 18, main: 'fastfood', sub: 'sauces', name: 'Кетчуп', desc: 'Классикалық томат соусы', price: 200, img: 'https://images.unsplash.com/photo-1472476443507-c7a5948772fc?auto=format&fit=crop&w=500&q=80' },
+            { id: 19, main: 'fastfood', sub: 'sauces', name: 'Бокс', desc: 'Тағам алып кетуге арналған қаптама', price: 200, img: 'https://images.unsplash.com/photo-1584467541268-b040f83be3fd?auto=format&fit=crop&w=500&q=80' },
+            { id: 20, main: 'fastfood', sub: 'sauces', name: 'Белый соус', desc: 'Фирмалық сарымсақты ақ соус', price: 200, img: 'https://images.unsplash.com/photo-1472476443507-c7a5948772fc?auto=format&fit=crop&w=500&q=80' },
+            { id: 21, main: 'fastfood', sub: 'sauces', name: 'Сырный соус', desc: 'Нәзік чеддер ірімшік соусы', price: 200, img: 'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=500&q=80' },
+
+            // Sushi / Суши
+            { id: 22, main: 'sushi', sub: 'all', name: 'Филадельфия', desc: '8 дана • лосось, крем-чиз, қияр', price: 2800, img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=500&q=80' },
+            { id: 23, main: 'sushi', sub: 'all', name: 'Калифорния', desc: '8 дана • краб, авокадо, тобико', price: 2400, img: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80' },
+            { id: 24, main: 'sushi', sub: 'all', name: 'Темпура ролл', desc: '8 дана • ыстық қытырлақ ролл', price: 2600, img: 'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=500&q=80' },
+
+            // Combo / Комбо
+            { id: 25, main: 'combo', sub: 'all', name: 'Донер Комбо', desc: '2 донер + 2 фри + 2 сусын', price: 3600, img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=80' },
+            { id: 26, main: 'combo', sub: 'all', name: 'Пицца Комбо', desc: '1 пицца + 2 донер + кола 1 л', price: 5400, img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80' },
+
+            // Drinks / Напитки
+            { id: 27, main: 'drinks', sub: 'all', name: 'Coca-Cola 0.5л', desc: 'Салқындатылған газдалған сусын', price: 500, img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80' },
+            { id: 28, main: 'drinks', sub: 'all', name: 'Айс Ти', desc: '0.5 л • лимон мен шабдалы дәмі', price: 650, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=500&q=80' },
+            { id: 29, main: 'drinks', sub: 'all', name: 'Лимонад', desc: '0.4 л • табиғи жидектермен үй лимонады', price: 750, img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' }
+        ];
+
+        // ==========================================
+        // 3. STATE & LOCAL STORAGE
+        // ==========================================
+        let currentLang = localStorage.getItem('dambar_lang') || 'kz';
+        let cart = JSON.parse(localStorage.getItem('dambar_cart') || '{}');
+        let currentMainCategory = 'fastfood';
+        let currentSubCategory = 'all';
+        let searchQuery = '';
+        let orderType = 'delivery';
+
+        function saveState() {
+            localStorage.setItem('dambar_lang', currentLang);
+            localStorage.setItem('dambar_cart', JSON.stringify(cart));
+        }
+
+        function t(key) {
+            return (translations[currentLang] && translations[currentLang][key]) || translations['kz'][key] || key;
+        }
+
+        function formatPrice(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
+        }
+
+        // ==========================================
+        // 4. NAVIGATION
+        // ==========================================
+        function navigateTo(page) {
+            ['page-home', 'page-menu', 'page-cart', 'page-about', 'page-success'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const target = document.getElementById('page-' + page);
+            target.classList.remove('hidden');
+            target.classList.add('flex');
+
+            if (page === 'menu') {
+                renderMainCategories();
+                renderSubCategories();
+                renderMenuItems();
+            } else if (page === 'cart') {
+                renderCartPage();
+            }
+
+            updateCartBadges(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. LANGUAGE MODAL
+        // ==========================================
+        function openLanguageModal() {
+            const modal = document.getElementById('modal-language');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLanguageModal() {
+            const modal = document.getElementById('modal-language');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            saveState();
+            document.documentElement.lang = lang === 'kz' ? 'kk' : lang;
+            document.getElementById('current-lang-badge').textContent = lang.toUpperCase();
+            applyTranslations();
+            closeLanguageModal();
+            renderMainCategories();
+            renderSubCategories();
+            renderMenuItems();
+            renderCartPage();
+            showToast(lang === 'kz' ? 'Тіл өзгертілді' : lang === 'ru' ? 'Язык изменён' : 'Language changed');
+        }
+
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.getAttribute('data-i18n'));
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+            });
+        }
+
+        // ==========================================
+        // 6. MENU RENDERING
+        // ==========================================
+        function renderMainCategories() {
+            const container = document.getElementById('main-categories-container');
+            container.innerHTML = mainCategories.map(cat => {
+                const active = cat.id === currentMainCategory;
+                return `
+                    <button onclick="selectMainCategory('${cat.id}')" class="group flex flex-col items-center gap-1.5 shrink-0">
+                        <div class="w-16 h-16 rounded-2xl food-img-wrap shadow-sm transition border-2 ${active ? 'border-[#FF5A36] scale-105' : 'border-transparent'}">
+                            <img src="${cat.img}" alt="${t(cat.key)}" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="food-img">
+                        </div>
+                        <span class="text-xs font-bold ${active ? 'text-[#FF5A36]' : 'text-gray-600'}">${t(cat.key)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMainCategory(id) {
+            currentMainCategory = id;
+            currentSubCategory = 'all';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-clear-btn').classList.add('hidden');
+            renderMainCategories();
+            renderSubCategories();
+            renderMenuItems();
+        }
+
+        function renderSubCategories() {
+            const container = document.getElementById('sub-categories-container');
+            if (currentMainCategory !== 'fastfood') {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = subCategories.map(sub => {
+                const active = sub.id === currentSubCategory;
+                return `
+                    <button onclick="selectSubCategory('${sub.id}')" class="px-4 py-2 rounded-full text-xs font-bold shrink-0 transition active:scale-95 ${active ? 'bg-[#1F2937] text-white shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300'}">
+                        ${t(sub.key)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSubCategory(id) {
+            currentSubCategory = id;
+            renderSubCategories();
+            renderMenuItems();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            document.getElementById('search-clear-btn').classList.toggle('hidden', !searchQuery);
+            renderMenuItems();
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-clear-btn').classList.add('hidden');
+            renderMenuItems();
+        }
+
+        function renderMenuItems() {
+            const container = document.getElementById('menu-items-container');
+            const emptyState = document.getElementById('empty-search');
+
+            let filtered = menuItems;
+            if (searchQuery) {
+                filtered = menuItems.filter(item =>
+                    item.name.toLowerCase().includes(searchQuery) ||
+                    item.desc.toLowerCase().includes(searchQuery)
+                );
+            } else {
+                filtered = menuItems.filter(item => item.main === currentMainCategory);
+                if (currentMainCategory === 'fastfood' && currentSubCategory !== 'all') {
+                    filtered = filtered.filter(item => item.sub === currentSubCategory);
+                }
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${filtered.map(renderDishCard).join('')}</div>`;
+            lucide.createIcons();
+        }
+
+        function renderDishCard(item) {
+            const qty = cart[item.id] || 0;
+            return `
+                <div class="group bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center gap-3.5 hover:shadow-md transition">
+                    <div class="w-20 h-20 rounded-2xl food-img-wrap shrink-0 shadow-sm">
+                        <img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="food-img">
+                    </div>
+                    <div class="flex-1 flex flex-col justify-between min-h-[78px] min-w-0">
+                        <div>
+                            <h4 class="font-bold text-[#1F2937] text-sm leading-snug truncate">${item.name}</h4>
+                            <p class="text-[11px] text-gray-500 mt-0.5 line-clamp-2">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="font-black text-[#1F2937] text-base">${formatPrice(item.price)}</span>
+                            ${qty === 0
+                                ? `<button onclick="addToCart(${item.id})" class="w-9 h-9 rounded-full bg-[#FF5A36] hover:bg-[#e84623] text-white flex items-center justify-center active:scale-90 transition shadow-sm">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                   </button>`
+                                : `<div class="flex items-center bg-[#1F2937] text-white rounded-full px-1 py-1 gap-2 shadow-sm">
+                                    <button onclick="removeFromCart(${item.id})" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                                    <span class="text-xs font-bold min-w-[14px] text-center">${qty}</span>
+                                    <button onclick="addToCart(${item.id})" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                                   </div>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 7. CART LOGIC
+        // ==========================================
+        function addToCart(id) {
+            cart[id] = (cart[id] || 0) + 1;
+            saveState();
+            renderMenuItems();
+            renderCartPage();
+            updateCartBadges();
+        }
+
+        function removeFromCart(id) {
+            if (!cart[id]) return;
+            cart[id] -= 1;
+            if (cart[id] <= 0) delete cart[id];
+            saveState();
+            renderMenuItems();
+            renderCartPage();
+            updateCartBadges();
+        }
+
+        function clearCart() {
+            cart = {};
+            saveState();
+            renderMenuItems();
+            renderCartPage();
+            updateCartBadges();
+        }
+
+        function getCartCount() {
+            return Object.values(cart).reduce((a, b) => a + b, 0);
+        }
+
+        function getCartTotal() {
+            return Object.entries(cart).reduce((sum, [id, qty]) => {
+                const item = menuItems.find(i => i.id == id);
+                return sum + (item ? item.price * qty : 0);
+            }, 0);
+        }
+
+        function updateCartBadges(activePage) {
+            const count = getCartCount();
+            const total = getCartTotal();
+            document.getElementById('header-cart-count').textContent = count;
+            document.getElementById('floating-cart-count').textContent = count;
+            document.getElementById('floating-cart-total').textContent = formatPrice(total);
+
+            const isMenuVisible = activePage === 'menu' || !document.getElementById('page-menu').classList.contains('hidden');
+            document.getElementById('floating-cart-bar').classList.toggle('hidden', !(count > 0 && isMenuVisible));
+        }
+
+        function renderCartPage() {
+            const count = getCartCount();
+            const emptyView = document.getElementById('cart-empty-view');
+            const contentView = document.getElementById('cart-content-view');
+            const clearBtn = document.getElementById('cart-clear-btn');
+
+            if (count === 0) {
+                emptyView.classList.remove('hidden');
+                contentView.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                return;
+            }
+            emptyView.classList.add('hidden');
+            contentView.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = Object.entries(cart).map(([id, qty]) => {
+                const item = menuItems.find(i => i.id == id);
+                if (!item) return '';
+                return `
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-14 h-14 rounded-xl food-img-wrap shrink-0 shadow-sm">
+                                <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="food-img">
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-[#1F2937] truncate">${item.name}</div>
+                                <div class="text-xs text-gray-500">${formatPrice(item.price)} × ${qty}</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <span class="font-extrabold text-sm text-[#1F2937]">${formatPrice(item.price * qty)}</span>
+                            <div class="flex items-center bg-gray-100 rounded-full px-1 py-0.5 gap-2.5">
+                                <button onclick="removeFromCart(${item.id})" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-700 hover:text-red-500">
+                                    <i data-lucide="${qty === 1 ? 'trash-2' : 'minus'}" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <span class="text-xs font-bold min-w-[14px] text-center">${qty}</span>
+                                <button onclick="addToCart(${item.id})" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-700 hover:text-black">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cart-page-total').textContent = formatPrice(getCartTotal());
+            lucide.createIcons();
+        }
+
+        function setOrderType(type) {
+            orderType = type;
+            const dBtn = document.getElementById('toggle-delivery');
+            const pBtn = document.getElementById('toggle-pickup');
+            const addrGroup = document.getElementById('delivery-address-group');
+            const addrInput = document.getElementById('input-address');
+
+            if (type === 'delivery') {
+                dBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-white text-[#1F2937] shadow-sm';
+                pBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-gray-600';
+                addrGroup.classList.remove('hidden');
+                addrInput.required = true;
+            } else {
+                pBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition bg-white text-[#1F2937] shadow-sm';
+                dBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition text-gray-600';
+                addrGroup.classList.add('hidden');
+                addrInput.required = false;
+            }
+        }
+
+        function toggleArrivalTime() {
+            const checked = document.getElementById('arrival-time-checkbox').checked;
+            document.getElementById('arrival-time-container').classList.toggle('hidden', !checked);
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const phone = document.getElementById('input-phone').value;
+            const name = document.getElementById('input-name').value;
+            const address = document.getElementById('input-address').value;
+            const orderNum = '#DB-' + Math.floor(1000 + Math.random() * 9000);
+
+            document.getElementById('success-order-num').textContent = orderNum;
+            document.getElementById('success-summary').innerHTML = `
+                <div class="font-bold text-[#1F2937]">${orderType === 'delivery' ? t('delivery') : t('pickup')}</div>
+                <div>${t('label_phone').replace('*', '')}: ${phone}</div>
+                ${name ? `<div>${t('label_name')}: ${name}</div>` : ''}
+                ${orderType === 'delivery' ? `<div>${t('label_address').replace('*', '')}: ${address}</div>` : ''}
+                <div class="pt-2 border-t border-gray-200 font-black text-sm text-[#1F2937]">${t('total')}: ${formatPrice(getCartTotal())}</div>
+            `;
+
+            navigateTo('success');
+        }
+
+        function finishOrder() {
+            clearCart();
+            navigateTo('home');
+        }
+
+        // ==========================================
+        // 8. HELPERS
+        // ==========================================
+        function copyText(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(msg);
+        }
+
+        function copyOrderToClipboard() {
+            let lines = ['Däm Bar:'];
+            Object.entries(cart).forEach(([id, qty]) => {
+                const item = menuItems.find(i => i.id == id);
+                if (item) lines.push(`• ${item.name} × ${qty} = ${formatPrice(item.price * qty)}`);
+            });
+            lines.push(`\n${t('total')}: ${formatPrice(getCartTotal())}`);
+            copyText(lines.join('\n'), t('order_copied'));
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        window.onload = function () {
+            document.getElementById('current-lang-badge').textContent = currentLang.toUpperCase();
+            applyTranslations();
+            updateCartBadges('home');
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
